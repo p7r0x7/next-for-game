@@ -24,6 +24,21 @@ local function entropy(n)
     return ffi.string(buf, n)
 end
 
+local sfc_state = ffi.new("sfc32_t[1]")
+local sfc_buf = ffi.new("double[?]", BUF_SIZE)
+local sfc_pos = BUF_SIZE
+sfc_seed_fn(sfc_state, entropy(12))
+
+function M.sfc_next()
+    if sfc_pos >= BUF_SIZE then
+        sfc_fill_fn(sfc_state, sfc_buf, BUF_SIZE)
+        sfc_pos = 0
+    end
+    local v = sfc_buf[sfc_pos]
+    sfc_pos = sfc_pos + 1
+    return v
+end
+
 function M.get_seed()
     local a, b = rand.sfc_next(), rand.sfc_next()
 
@@ -60,21 +75,6 @@ function M.pcg_next()
     end
     local v = pcg_buf[pcg_pos]
     pcg_pos = pcg_pos + 1
-    return v
-end
-
-local sfc_state = ffi.new("sfc32_t[1]")
-local sfc_buf = ffi.new("double[?]", BUF_SIZE)
-local sfc_pos = BUF_SIZE
-sfc_seed_fn(sfc_state, entropy(12))
-
-function M.sfc_next()
-    if sfc_pos >= BUF_SIZE then
-        sfc_fill_fn(sfc_state, sfc_buf, BUF_SIZE)
-        sfc_pos = 0
-    end
-    local v = sfc_buf[sfc_pos]
-    sfc_pos = sfc_pos + 1
     return v
 end
 
