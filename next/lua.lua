@@ -40,7 +40,7 @@ function M.sfc_next()
 end
 
 function M.get_seed()
-    local a, b = rand.sfc_next(), rand.sfc_next()
+    local a, b = M.sfc_next(), M.sfc_next()
 
     return string.char(
         a % 256,
